@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+  airflow:
+    image: apache/airflow:2.9.0
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./orchestration/dags:/opt/airflow/dags
+      - .:/opt/airflow/project
+      - ./data:/opt/airflow/project/data
+    ports:
+      - "8080:8080"
+    command: standalone
+
+  streamlit:
+    build: ./serving
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
