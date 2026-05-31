@@ -1,6 +1,5 @@
 import duckdb
 import pandas as pd
-import pytest
 
 
 def test_clean_removes_negative_fare():
