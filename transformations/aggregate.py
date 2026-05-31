@@ -5,6 +5,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+
 def run_aggregate(
     enriched_path: str = "data/curated/silver/trips_enriched.parquet",
     output_path: str = "data/curated/gold/daily_summary.parquet",
@@ -39,7 +40,10 @@ def run_aggregate(
     latest = con.execute(f"SELECT MAX(trip_date) FROM read_parquet('{output_path}')").fetchone()[0]
     duration = round(time.time() - start, 2)
 
-    logger.info(f'{{"job":"aggregate","duration_sec":{duration},"records_output":{count},"latest_date":"{latest}"}}')
+    logger.info(
+        f'{{"job":"aggregate","duration_sec":{duration},"records_output":{count},"latest_date":"{latest}"}}'
+    )
+
 
 if __name__ == "__main__":
     logging.basicConfig(

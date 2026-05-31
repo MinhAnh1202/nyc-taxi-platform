@@ -20,13 +20,15 @@ def test_clean_removes_negative_fare():
 
 def test_clean_removes_null_datetime():
     con = duckdb.connect()
-    df = pd.DataFrame({
-        "tpep_pickup_datetime":  [None, "2024-01-01 08:00"],
-        "tpep_dropoff_datetime": ["2024-01-01 08:30", "2024-01-01 08:30"],
-        "fare_amount":    [5.0, 5.0],
-        "trip_distance":  [1.0, 1.0],
-        "passenger_count":[1.0, 1.0],
-    })
+    df = pd.DataFrame(
+        {
+            "tpep_pickup_datetime": [None, "2024-01-01 08:00"],
+            "tpep_dropoff_datetime": ["2024-01-01 08:30", "2024-01-01 08:30"],
+            "fare_amount": [5.0, 5.0],
+            "trip_distance": [1.0, 1.0],
+            "passenger_count": [1.0, 1.0],
+        }
+    )
     con.register("raw", df)
     count = con.execute(
         "SELECT COUNT(*) FROM raw WHERE tpep_pickup_datetime IS NOT NULL"
@@ -36,16 +38,20 @@ def test_clean_removes_null_datetime():
 
 def test_join_enriches_zone():
     con = duckdb.connect()
-    trips = pd.DataFrame({
-        "PULocationID": [1, 2],
-        "DOLocationID": [2, 1],
-        "fare_amount":  [10.0, 8.0],
-    })
-    zones = pd.DataFrame({
-        "LocationID": [1, 2],
-        "Zone":       ["Midtown", "JFK Airport"],
-        "Borough":    ["Manhattan", "Queens"],
-    })
+    trips = pd.DataFrame(
+        {
+            "PULocationID": [1, 2],
+            "DOLocationID": [2, 1],
+            "fare_amount": [10.0, 8.0],
+        }
+    )
+    zones = pd.DataFrame(
+        {
+            "LocationID": [1, 2],
+            "Zone": ["Midtown", "JFK Airport"],
+            "Borough": ["Manhattan", "Queens"],
+        }
+    )
     con.register("trips", trips)
     con.register("zones", zones)
     result = con.execute("""
@@ -58,11 +64,13 @@ def test_join_enriches_zone():
 
 def test_aggregate_grain_unique():
     con = duckdb.connect()
-    df = pd.DataFrame({
-        "trip_date":    ["2024-01-01", "2024-01-01", "2024-01-02"],
-        "pickup_zone":  ["Midtown", "JFK Airport", "Midtown"],
-        "total_trips":  [10, 5, 8],
-    })
+    df = pd.DataFrame(
+        {
+            "trip_date": ["2024-01-01", "2024-01-01", "2024-01-02"],
+            "pickup_zone": ["Midtown", "JFK Airport", "Midtown"],
+            "total_trips": [10, 5, 8],
+        }
+    )
     con.register("gold", df)
     dups = con.execute("""
         SELECT COUNT(*) FROM (

@@ -5,6 +5,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+
 def run_clean(
     raw_path: str = "data/raw/trips_raw.parquet",
     output_path: str = "data/curated/silver/trips_clean.parquet",
@@ -45,6 +46,7 @@ def run_clean(
     count = con.execute(f"SELECT COUNT(*) FROM read_parquet('{output_path}')").fetchone()[0]
     duration = round(time.time() - start, 2)
     logger.info(f'{{"job":"clean","duration_sec":{duration},"records_output":{count}}}')
+
 
 if __name__ == "__main__":
     logging.basicConfig(

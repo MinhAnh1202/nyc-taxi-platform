@@ -19,6 +19,7 @@ SOURCES = {
     "taxi_zone_lookup.csv": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
 }
 
+
 def download_file(name: str, url: str) -> Path:
     dest = RAW_PATH / name
 
@@ -38,15 +39,24 @@ def download_file(name: str, url: str) -> Path:
 
     duration = round(time.time() - start, 2)
     size_mb = round(dest.stat().st_size / 1024 / 1024, 1)
-    logger.info(f'{{"msg":"Downloaded","file":"{name}","size_mb":{size_mb},"duration_sec":{duration}}}')
+    logger.info(
+        f'{{"msg":"Downloaded","file":"{name}","size_mb":{size_mb},"duration_sec":{duration}}}'
+    )
     return dest
+
 
 def validate_trips(path: Path):
     """Failure mode 1: schema violation. Failure mode 2: duplicate records."""
     df = pd.read_parquet(path)
 
     # Schema check
-    required = ["tpep_pickup_datetime", "tpep_dropoff_datetime", "fare_amount", "PULocationID", "DOLocationID"]
+    required = [
+        "tpep_pickup_datetime",
+        "tpep_dropoff_datetime",
+        "fare_amount",
+        "PULocationID",
+        "DOLocationID",
+    ]
     missing = [c for c in required if c not in df.columns]
     if missing:
         raise ValueError(f"Schema violation — missing columns: {missing}")
@@ -61,10 +71,12 @@ def validate_trips(path: Path):
     logger.info(f'{{"msg":"Validation passed","records":{len(df)}}}')
     return df
 
+
 def run_ingestion():
     for name, url in SOURCES.items():
         download_file(name, url)
     validate_trips(RAW_PATH / "trips_raw.parquet")
+
 
 if __name__ == "__main__":
     run_ingestion()

@@ -5,6 +5,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+
 def run_join(
     trips_path: str = "data/curated/silver/trips_clean.parquet",
     zones_path: str = "data/raw/taxi_zone_lookup.csv",
@@ -31,7 +32,10 @@ def run_join(
     """)
 
     count = con.execute(f"SELECT COUNT(*) FROM read_parquet('{output_path}')").fetchone()[0]
-    logger.info(f'{{"job":"join","duration_sec":{round(time.time()-start,2)},"records_output":{count}}}')
+    logger.info(
+        f'{{"job":"join","duration_sec":{round(time.time()-start,2)},"records_output":{count}}}'
+    )
+
 
 if __name__ == "__main__":
     logging.basicConfig(
